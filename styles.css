@@ -21,8 +21,11 @@ h1{font-size:clamp(2rem,9vw,3.2rem);line-height:1;margin:6px 0 6px;letter-spacin
 .arena{position:relative;height:120px;margin:10px 0 0;display:flex;align-items:center}
 .meta{font-size:2.2rem;z-index:2}
 .cuerda{position:relative;flex:1;height:100%;display:flex;align-items:center}
-.soga{position:absolute;left:0;right:0;height:10px;border-radius:6px;
- background:repeating-linear-gradient(60deg,#c8914a 0 8px,#8a5a26 8px 14px);animation:respira 3s ease-in-out infinite}
+.soga{position:absolute;left:0;right:0;height:20px;border-radius:10px;
+ background:linear-gradient(180deg,#fff3 0,#0000 35%,#0000 65%,#0006 100%),repeating-linear-gradient(60deg,#d9a35a 0 6px,#8a5a26 6px 10px,#b27a3a 10px 14px,#6b4219 14px 17px);
+ box-shadow:0 4px 6px #0007,inset 0 0 0 1px #0004;animation:respira 3s ease-in-out infinite}
+.cuerda.vibra .soga{animation:vibra .25s linear}
+@keyframes vibra{0%,100%{transform:translateY(0)}20%{transform:translateY(-4px) scaleY(1.15)}40%{transform:translateY(3px)}60%{transform:translateY(-2px)}80%{transform:translateY(1px)}}
 @keyframes respira{0%,100%{transform:scaleY(1) translateY(0)}50%{transform:scaleY(1.25) translateY(-2px)}}
 .quesa{position:absolute;left:50%;font-size:3.2rem;transform:translateX(-50%);transition:left .6s cubic-bezier(.3,1.6,.5,1);
  filter:drop-shadow(0 6px 4px #0007);animation:bob 3s ease-in-out infinite}

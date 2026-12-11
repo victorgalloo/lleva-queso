@@ -16,7 +16,7 @@ function pinta() {
   const pc = t ? Math.round((c / t) * 100) : 50;
   $("p-con").textContent = pc + "%"; $("p-sin").textContent = 100 - pc + "%";
   // con jala a la izquierda: posición de 10% a 90%
-  const pos = 50 - (t ? ((c - s) / t) * 40 : 0);
+  const pos = Math.min(90, Math.max(10, 50 - (t ? ((c - s) / t) * 40 : 0)));
   $("quesa").style.left = pos + "%";
   const k = Math.abs(c - s) / (t || 1) < 0.03 ? "par" : c > s ? "con" : "sin";
   if (pinta.k !== k) { pinta.k = k; $("estado").textContent = FRASES[k][Math.floor(Math.random() * FRASES[k].length)]; }
@@ -31,8 +31,13 @@ function flota(lado, n = 1) {
     $("flotan").appendChild(e);
     setTimeout(() => e.remove(), 1900 + i * 80);
   }
+  vibra();
   const box = document.querySelector(".lado." + lado);
   box.classList.add("bump"); setTimeout(() => box.classList.remove("bump"), 150);
+}
+function vibra() {
+  const c = $("cuerda"); c.classList.remove("vibra"); void c.offsetWidth; c.classList.add("vibra");
+  clearTimeout(vibra.t); vibra.t = setTimeout(() => c.classList.remove("vibra"), 260);
 }
 function gente(n) {
   $("gente").textContent = n;
