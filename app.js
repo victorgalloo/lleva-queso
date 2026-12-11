@@ -103,7 +103,25 @@ $("jala").addEventListener("pointerdown", (e) => {
   if (!st.lado) return;
   st.pend++; st[st.lado]++; pinta(); flota(st.lado, 1);
   if (navigator.vibrate) navigator.vibrate(15);
+  combo();
+  mios++; localStorage.setItem("lq_mios", String(mios)); pintaMios();
 });
+let mios = Number(localStorage.getItem("lq_mios")) || 0, nCombo = 0;
+function pintaMios() {
+  $("mio").hidden = !mios;
+  $("mio").textContent = "Tú llevas " + fmt(mios) + (mios === 1 ? " jalón" : " jalones");
+}
+function combo() {
+  nCombo++;
+  const c = $("combo");
+  clearTimeout(combo.t);
+  combo.t = setTimeout(() => { nCombo = 0; c.classList.remove("on"); }, 900);
+  if (nCombo < 2) return;
+  c.textContent = "x" + nCombo;
+  c.style.fontSize = Math.min(1.2 + nCombo * 0.06, 3.4) + "rem";
+  c.classList.add("on"); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
+}
+pintaMios();
 document.addEventListener("keydown", (e) => { if (e.code === "Space" && st.lado) { e.preventDefault(); $("jala").dispatchEvent(new Event("pointerdown")); } });
 setInterval(async () => {
   if (!st.pend || !api.manda) return;

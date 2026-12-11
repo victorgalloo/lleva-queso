@@ -64,3 +64,8 @@ footer a{color:#fff}
  .jala{font-size:clamp(3rem,5vw,4.4rem);padding:34px 10px;max-width:760px}
  .jala:disabled{font-size:1.8rem}
 }
+.jalawrap{position:relative}
+.combo{position:absolute;right:6px;top:-6px;font-weight:900;color:#ffd23f;text-shadow:0 3px 0 #000a;pointer-events:none;opacity:0;transform:rotate(8deg);transition:opacity .3s}
+.combo.on{opacity:1}.combo.pop{animation:pop .18s ease-out}
+@keyframes pop{0%{transform:rotate(8deg) scale(1.5)}100%{transform:rotate(8deg) scale(1)}}
+.mio{margin:4px 0 0;font-weight:700;opacity:.9}
