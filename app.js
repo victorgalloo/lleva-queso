@@ -135,3 +135,26 @@ pinta();
   if (conectado) console.warn("Supabase falló, paso a modo local", e);
   arrancaLocal();
 });
+
+// ---------- reta a la sala ----------
+const LIGA = "https://victorgalloo.github.io/lleva-queso/";
+$("reta").addEventListener("click", async () => {
+  const txt = "¿La quesadilla lleva queso? Elige bando y jala en vivo:";
+  if (navigator.share) { try { await navigator.share({ title: document.title, text: txt, url: LIGA }); } catch (_) {} return; }
+  try { await navigator.clipboard.writeText(LIGA); $("reta").textContent = "✅ Liga copiada, pégala donde quieras"; }
+  catch (_) { $("reta").textContent = LIGA; }
+  setTimeout(() => ($("reta").textContent = "📣 Reta a un amigo"), 2500);
+});
+if (matchMedia("(min-width:1000px)").matches) {
+  const sc = document.createElement("script");
+  sc.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";
+  sc.onload = () => {
+    try {
+      const q = window.qrcode(0, "M"); q.addData(LIGA); q.make();
+      $("qr-img").innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+      $("qr").hidden = false;
+    } catch (e) { console.warn("QR no disponible", e); }
+  };
+  sc.onerror = () => console.warn("QR no cargó");
+  document.head.appendChild(sc);
+}
