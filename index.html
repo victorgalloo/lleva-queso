@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>¿La quesadilla lleva queso? · Guerra en vivo</title>
+<meta name="description" content="Jalón de cuerda en tiempo real: elige CON QUESO o SIN QUESO, pícale a ¡JALA! y mueve la quesadilla en vivo para todos.">
+<meta name="theme-color" content="#1b1033">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="¿La quesadilla lleva queso? · Guerra en vivo">
+<meta property="og:description" content="El debate eterno de la CDMX, decidido en vivo. Elige bando y jala.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="favicon.svg">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>¿La quesadilla<br>lleva <span class="q">queso</span>?</h1>
+    <p class="en">The eternal Mexico City debate, settled live. Pick a side and pull.</p>
+    <p class="vivo"><span class="dot"></span> <b id="gente">1</b> <span id="gente-txt">persona jalando ahora</span></p>
+  </header>
+
+  <section class="marcador" aria-live="polite">
+    <div class="lado con"><span class="emoji">🧀</span><b id="n-con">…</b><small id="p-con">–%</small><span class="nom">CON QUESO</span></div>
+    <div class="vs">VS</div>
+    <div class="lado sin"><span class="emoji">🌮</span><b id="n-sin">…</b><small id="p-sin">–%</small><span class="nom">SIN QUESO</span></div>
+  </section>
+
+  <section class="arena" id="arena">
+    <div class="meta meta-con">🧀</div>
+    <div class="cuerda" id="cuerda"><div class="soga"></div><div class="quesa" id="quesa">🫓</div></div>
+    <div class="meta meta-sin">🌮</div>
+    <div id="flotan"></div>
+  </section>
+  <p class="estado" id="estado">La cuerda está tensa…</p>
+
+  <section class="bandos" id="bandos">
+    <p class="pregunta">¿De qué lado masticas?</p>
+    <button class="b-con" data-lado="con">🧀 CON QUESO<small>«obvio, joven»</small></button>
+    <button class="b-sin" data-lado="sin">🌮 SIN QUESO<small>«en CDMX se pide con queso»</small></button>
+  </section>
+
+  <button id="jala" class="jala" disabled>Elige bando primero</button>
+  <p class="cambiar"><button id="cambiar" hidden>cambiarme de bando (traidor)</button></p>
+  <p class="aviso" id="aviso" hidden></p>
+</main>
+<footer>Hecho en 90 minutos en el Supabase Builder Day CDMX · Database + Realtime · <a href="https://github.com/victorgalloo/lleva-queso">repo</a></footer>
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+const $ = (id) => document.getElementById(id);
+const EMO = { con: ["🧀", "🫓", "😋", "🔥"], sin: ["🌮", "🌶️", "😤", "💪"] };
+const FRASES = {
+  con: ["¡Van ganando los queseros!", "El queso está mandando 🧀", "¿Quesadilla sin queso? Ni lo mande Dios"],
+  sin: ["¡Los puristas jalan duro!", "Sin queso es tortilla doblada… y va ganando", "Chilangos, ¡reaccionen!"],
+  par: ["¡Empate técnico! Jale, jale", "La cuerda está tensa…", "Nadie suelta la quesadilla"],
+};
+const cfg = window.LQ_CONFIG || {};
+const conectado = !!(cfg.url && cfg.anonKey);
+const st = { con: 0, sin: 0, lado: localStorage.getItem("lq_lado"), pend: 0 };
+
+function fmt(n) { return Number(n).toLocaleString("es-MX"); }
+function pinta() {
+  const c = Number(st.con), s = Number(st.sin), t = c + s;
+  $("n-con").textContent = fmt(c); $("n-sin").textContent = fmt(s);
+  const pc = t ? Math.round((c / t) * 100) : 50;
+  $("p-con").textContent = pc + "%"; $("p-sin").textContent = 100 - pc + "%";
+  // con jala a la izquierda: posición de 10% a 90%
+  const pos = 50 - (t ? ((c - s) / t) * 40 : 0);
+  $("quesa").style.left = pos + "%";
+  const k = Math.abs(c - s) / (t || 1) < 0.03 ? "par" : c > s ? "con" : "sin";
+  if (pinta.k !== k) { pinta.k = k; $("estado").textContent = FRASES[k][Math.floor(Math.random() * FRASES[k].length)]; }
+}
+function flota(lado, n = 1) {
+  for (let i = 0; i < Math.min(n, 6); i++) {
+    const e = document.createElement("span");
+    e.className = "flota";
+    e.textContent = EMO[lado][Math.floor(Math.random() * EMO[lado].length)];
+    e.style.left = (lado === "con" ? 5 + Math.random() * 35 : 60 + Math.random() * 35) + "%";
+    e.style.animationDelay = i * 80 + "ms";
+    $("flotan").appendChild(e);
+    setTimeout(() => e.remove(), 1900 + i * 80);
+  }
+  const box = document.querySelector(".lado." + lado);
+  box.classList.add("bump"); setTimeout(() => box.classList.remove("bump"), 150);
+}
+function gente(n) {
+  $("gente").textContent = n;
+  $("gente-txt").textContent = n === 1 ? "persona jalando ahora" : "personas jalando ahora";
+}
+function ponLado(l) {
+  st.lado = l;
+  document.body.classList.remove("con", "sin");
+  if (l) { localStorage.setItem("lq_lado", l); document.body.classList.add(l); } else localStorage.removeItem("lq_lado");
+  $("jala").disabled = !l;
+  $("jala").textContent = l ? "¡JALA! " + (l === "con" ? "🧀" : "🌮") : "Elige bando primero";
+  $("cambiar").hidden = !l;
+  if (api.track) api.track(l);
+}
+
+// ---------- capa de datos ----------
+const api = {};
+async function arrancaSupabase() {
+  const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
+  const sb = createClient(cfg.url, cfg.anonKey, { auth: { persistSession: false } });
+  const yo = crypto.randomUUID();
+  const { data, error } = await sb.from("equipos").select("lado,jalones");
+  if (error) throw error;
+  data.forEach((r) => (st[r.lado] = Number(r.jalones)));
+  pinta();
+  const ch = sb.channel("sala", { config: { presence: { key: yo }, broadcast: { self: false } } });
+  ch.on("postgres_changes", { event: "UPDATE", schema: "public", table: "equipos" }, ({ new: r }) => {
+    const antes = st[r.lado]; st[r.lado] = Number(r.jalones);
+    if (st[r.lado] < antes) st[r.lado] = antes; // no retroceder por eventos fuera de orden
+    pinta();
+  })
+    .on("broadcast", { event: "jalon" }, ({ payload }) => flota(payload.lado, payload.n))
+    .on("presence", { event: "sync" }, () => gente(Math.max(1, Object.keys(ch.presenceState()).length)))
+    .subscribe((s) => { if (s === "SUBSCRIBED") ch.track({ lado: st.lado || null }); });
+  api.track = (l) => ch.track({ lado: l || null });
+  api.manda = async (lado, n) => {
+    ch.send({ type: "broadcast", event: "jalon", payload: { lado, n } });
+    const { data, error } = await sb.rpc("jalar", { p_lado: lado, p_n: n });
+    if (error) throw error;
+    (data || []).forEach((r) => { st[r.lado] = Math.max(st[r.lado], Number(r.jalones)); });
+    pinta();
+  };
+}
+function arrancaLocal() {
+  // Sin llaves de Supabase: modo local (solo pestañas de este navegador). No inventa cifras.
+  const bc = new BroadcastChannel("lq");
+  const guardado = JSON.parse(localStorage.getItem("lq_local") || '{"con":0,"sin":0}');
+  st.con = guardado.con; st.sin = guardado.sin; pinta();
+  const aviso = $("aviso"); aviso.hidden = false;
+  aviso.textContent = "Modo local: falta conectar la base de Supabase, los jalones solo se ven en este navegador.";
+  bc.onmessage = ({ data }) => { st.con = data.con; st.sin = data.sin; pinta(); flota(data.lado, data.n); };
+  api.manda = async (lado, n) => {
+    localStorage.setItem("lq_local", JSON.stringify({ con: st.con, sin: st.sin }));
+    bc.postMessage({ con: st.con, sin: st.sin, lado, n });
+  };
+}
+
+// ---------- toques ----------
+$("bandos").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) ponLado(b.dataset.lado); });
+$("cambiar").addEventListener("click", () => ponLado(null));
+$("jala").addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  if (!st.lado) return;
+  st.pend++; st[st.lado]++; pinta(); flota(st.lado, 1);
+  if (navigator.vibrate) navigator.vibrate(15);
+});
+document.addEventListener("keydown", (e) => { if (e.code === "Space" && st.lado) { e.preventDefault(); $("jala").dispatchEvent(new Event("pointerdown")); } });
+setInterval(async () => {
+  if (!st.pend || !api.manda) return;
+  const n = Math.min(st.pend, 30); st.pend -= n;
+  try { await api.manda(st.lado, n); } catch (err) { console.warn(err); st.pend += n; }
+}, 400);
+
+ponLado(st.lado);
+pinta();
+(conectado ? arrancaSupabase() : Promise.reject(new Error("sin config"))).catch((e) => {
+  if (conectado) console.warn("Supabase falló, paso a modo local", e);
+  arrancaLocal();
+});
