@@ -1,9 +1,13 @@
 const $ = (id) => document.getElementById(id);
 const EMO = { con: ["🧀", "🫓", "😋", "🔥"], sin: ["🌮", "🌶️", "😤", "💪"] };
 const FRASES = {
+  par: ["¡Empate técnico! Jale, jale", "Más parejo que tortilla de comal", "Nadie suelta la quesadilla", "Empate: ni el queso se decide"],
   con: ["¡Van ganando los queseros!", "El queso está mandando 🧀", "¿Quesadilla sin queso? Ni lo mande Dios"],
   sin: ["¡Los puristas jalan duro!", "Sin queso es tortilla doblada… y va ganando", "Chilangos, ¡reaccionen!"],
-  par: ["¡Empate técnico! Jale, jale", "La cuerda está tensa…", "Nadie suelta la quesadilla"],
+  "paliza-con": ["Paliza quesera: esto ya es fondue 🫕", "Los SIN QUESO están derretidos", "Oaxaca entera jala con ustedes"],
+  "paliza-sin": ["Paliza chilanga: ni una hebra de queso 🌮", "Los CON QUESO se quedaron sin quesillo", "La CDMX está defendiendo su honor"],
+  "remonta-con": ["¡REMONTADA quesera! Se voltea la tortilla", "El queso regresó del más allá 🧀"],
+  "remonta-sin": ["¡REMONTADA sin queso! Nadie lo vio venir", "Los puristas le dieron la vuelta 🌮"],
 };
 const cfg = window.LQ_CONFIG || {};
 const conectado = !!(cfg.url && cfg.anonKey);
@@ -18,7 +22,12 @@ function pinta() {
   // con jala a la izquierda: posición de 10% a 90%
   const pos = Math.min(90, Math.max(10, 50 - (t ? ((c - s) / t) * 40 : 0)));
   $("quesa").style.left = pos + "%";
-  const k = Math.abs(c - s) / (t || 1) < 0.03 ? "par" : c > s ? "con" : "sin";
+  const d = Math.abs(c - s) / (t || 1), lider = d < 0.03 ? "par" : c > s ? "con" : "sin";
+  // remontada: el líder cambió de bando (sin pasar sólo por empate) en los últimos segundos
+  if (lider !== "par" && pinta.ultimo && pinta.ultimo !== lider) pinta.remonta = { lado: lider, hasta: Date.now() + 6000 };
+  if (lider !== "par") pinta.ultimo = lider;
+  const remonta = pinta.remonta && pinta.remonta.lado === lider && Date.now() < pinta.remonta.hasta;
+  const k = lider === "par" ? "par" : remonta ? "remonta-" + lider : d > 0.3 ? "paliza-" + lider : lider;
   if (pinta.k !== k) { pinta.k = k; $("estado").textContent = FRASES[k][Math.floor(Math.random() * FRASES[k].length)]; }
 }
 function flota(lado, n = 1) {
