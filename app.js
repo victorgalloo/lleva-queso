@@ -154,7 +154,7 @@ $("reta").addEventListener("click", async () => {
   catch (_) { $("reta").textContent = LIGA; }
   setTimeout(() => ($("reta").textContent = "📣 Reta a un amigo"), 2500);
 });
-if (matchMedia("(min-width:1000px)").matches) {
+if (matchMedia("(min-width:900px)").matches) {
   const sc = document.createElement("script");
   sc.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";
   sc.onload = () => {
